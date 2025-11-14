@@ -1,0 +1,36 @@
+{
+  "game": {
+    "title": "单词贪吃蛇",
+    "start": "开始游戏",
+    "restart": "重新开始",
+    "pause": "暂停",
+    "resume": "继续"
+  },
+  "input": {
+    "placeholder": "输入以 {letter} 开头的单词",
+    "submit": "提交",
+    "hint": "输入一个以字母 {letter} 开头的单词"
+  },
+  "feedback": {
+    "correct": "正确！蛇变长了！",
+    "incorrect": "错误！蛇变短了！",
+    "cooldown": "冷却中：需等待 {n} 个正确单词后可用",
+    "gameOver": "游戏结束！",
+    "score": "分数: {score}",
+    "length": "长度: {length}",
+    "countdown": "倒计时: {seconds}s"
+  },
+  "language": {
+    "english": "English",
+    "chinese": "中文"
+  },
+  "rules": {
+    "title": "游戏规则",
+    "rule1": "蛇在屏幕上随机游动",
+    "rule2": "顶部显示一个随机字母",
+    "rule3": "输入以该字母开头的单词",
+    "rule4": "正确单词：蛇身体增加一段",
+    "rule5": "错误单词：蛇身体减少一段",
+    "rule6": "蛇长度变为负数时游戏结束"
+  }
+}

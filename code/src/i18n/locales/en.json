@@ -1,0 +1,36 @@
+{
+  "game": {
+    "title": "Words Snake",
+    "start": "Start Game",
+    "restart": "Restart",
+    "pause": "Pause",
+    "resume": "Resume"
+  },
+  "input": {
+    "placeholder": "Enter a word starting with {letter}",
+    "submit": "Submit",
+    "hint": "Enter a word that starts with the letter {letter}"
+  },
+  "feedback": {
+    "correct": "Correct! Snake grows!",
+    "incorrect": "Wrong! Snake shrinks!",
+    "cooldown": "On cooldown: wait {n} correct words",
+    "gameOver": "Game Over!",
+    "score": "Score: {score}",
+    "length": "Length: {length}",
+    "countdown": "Countdown: {seconds}s"
+  },
+  "language": {
+    "english": "English",
+    "chinese": "中文"
+  },
+  "rules": {
+    "title": "Game Rules",
+    "rule1": "The snake moves randomly on the screen",
+    "rule2": "A random letter appears at the top",
+    "rule3": "Enter a word starting with that letter",
+    "rule4": "Correct word: snake grows by one segment",
+    "rule5": "Wrong word: snake shrinks by one segment",
+    "rule6": "Game ends when snake length becomes negative"
+  }
+}

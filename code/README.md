@@ -52,3 +52,6 @@ pnpm test:unit
 ```sh
 pnpm lint
 ```
+### dataset
+
+[code/client/words.txt](https://github.com/outparse/english-dictionary-dataset/blob/main/txt/words.txt)

@@ -35,11 +35,13 @@ const EXCLUDE = new Set([
   'of','to','in','for','on','at','by','the','a','an'
 ]) //
 
+const MinWordLength = 3;
+
 function parseGoogleWords(raw: string): string[] {
   return raw
     .split(/\r?\n/)
     .map(s => s.trim().toLowerCase())
-    .filter(s => s && /^[a-z]+$/.test(s) && !EXCLUDE.has(s))
+    .filter(s => s && /^[a-z]+$/.test(s) && s.length >= MinWordLength && !EXCLUDE.has(s))
 }
 
 const initialSet = new Set<string>(BASE_WORDS.map(w => w.toLowerCase()).filter(w => !EXCLUDE.has(w)))

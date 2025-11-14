@@ -11061,6 +11061,7 @@ eulogize
 eulogized
 eulogizer
 eulogizing
+eve
 ewer
 ewes
 ex

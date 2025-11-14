@@ -102,8 +102,8 @@ export class Snake {
   }
 
   private wrapAround(): void {
-    const width = this.scene.game.config.width as number;
-    const height = this.scene.game.config.height as number;
+    const width = this.scene.scale.width;
+    const height = this.scene.scale.height;
     
     if (this.head.x >= width) this.head.x = 0;
     if (this.head.x < 0) this.head.x = width - this.segmentSize;

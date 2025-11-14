@@ -5,7 +5,7 @@
       class="lang-btn"
       :title="$t('language.' + (currentLocale === 'en' ? 'chinese' : 'english'))"
     >
-      {{ currentLocale === 'en' ? '中文' : 'EN' }}
+      {{ currentLocale === 'en' ? '简体中文' : 'English' }}
     </button>
   </div>
 </template>

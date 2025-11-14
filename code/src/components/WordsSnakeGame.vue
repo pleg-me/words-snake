@@ -1,5 +1,5 @@
 <template>
-  <div class="game-container">
+  <div class="game-container" :style="{ paddingBottom: viewportBottomInset + 'px' }">
     <LanguageSwitcher />
     
     <div class="game-header">
@@ -9,21 +9,21 @@
     <div class="game-area">
       <div ref="gameCanvas" class="game-canvas"></div>
       
-  <div class="game-ui">
-    <GameControls 
-      :game-status="gameStatus"
-      :score="score"
-      :length="snakeLength"
-      :countdown-seconds="countdownSeconds"
-      @start-game="startGame"
-      @restart-game="restartGame"
-    />
-        
-        <WordInput
+      <div class="game-ui">
+        <WordInput v-if="gameStatus === 'playing'"
           :current-letter="currentLetter"
           :game-status="gameStatus"
           @correct-word="onCorrectWord"
           @wrong-word="onWrongWord"
+        />
+
+        <GameControls 
+          :game-status="gameStatus"
+          :score="score"
+          :length="snakeLength"
+          :countdown-seconds="countdownSeconds"
+          @start-game="startGame"
+          @restart-game="restartGame"
         />
       </div>
     </div>
@@ -39,6 +39,9 @@ import GameControls from '@/components/GameControls.vue'
 import WordInput from '@/components/WordInput.vue'
 
 const gameCanvas = ref<HTMLDivElement>()
+const viewportBottomInset = ref(0)
+let vvHandler: (() => void) | null = null
+let vvRef: any = null
 const gameScene = ref<GameScene>()
 const phaserGame = ref<Phaser.Game>()
 let countdownInterval: number | undefined
@@ -51,11 +54,28 @@ const countdownSeconds = ref(0)
 
 onMounted(() => {
   initPhaserGame()
+  vvRef = (window as any).visualViewport
+  vvHandler = () => {
+    if (!vvRef) return
+    const inset = Math.max(0, window.innerHeight - vvRef.height)
+    viewportBottomInset.value = inset
+  }
+  if (vvRef && vvHandler) {
+    vvRef.addEventListener('resize', vvHandler)
+    vvRef.addEventListener('scroll', vvHandler)
+    vvHandler()
+  }
 })
 
 onUnmounted(() => {
   if (phaserGame.value) {
     phaserGame.value.destroy(true)
+  }
+  if (vvRef && vvHandler) {
+    vvRef.removeEventListener('resize', vvHandler)
+    vvRef.removeEventListener('scroll', vvHandler)
+    vvHandler = null
+    vvRef = null
   }
 })
 
@@ -64,11 +84,18 @@ const initPhaserGame = () => {
 
   const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
-    width: 800,
-    height: 400,
     parent: gameCanvas.value,
     backgroundColor: '#1a1a2e',
-    scene: GameScene
+    scene: GameScene,
+    scale: {
+      mode: Phaser.Scale.RESIZE,
+      autoCenter: Phaser.Scale.CENTER_BOTH
+    },
+    render: {
+      antialias: true,
+      pixelArt: false,
+      roundPixels: false
+    }
   }
 
   phaserGame.value = new Phaser.Game(config)
@@ -139,13 +166,14 @@ const updateGameState = () => {
 
 <style scoped>
 .game-container {
-  min-height: 100vh;
+  min-height: 100dvh;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 20px;
   font-family: 'Arial', sans-serif;
+  overflow-y: auto;
 }
 
 .game-header {
@@ -182,6 +210,8 @@ const updateGameState = () => {
 }
 
 .game-canvas {
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
@@ -201,11 +231,6 @@ const updateGameState = () => {
     font-size: 2rem;
   }
   
-  .game-canvas {
-    transform: scale(0.8);
-    transform-origin: center;
-  }
-  
   .game-ui {
     gap: 15px;
   }
@@ -216,19 +241,8 @@ const updateGameState = () => {
     font-size: 1.5rem;
   }
   
-  .game-canvas {
-    transform: scale(0.6);
-    transform-origin: center;
-  }
-  
   .game-container {
     padding: 10px;
   }
 }
 </style>
-onUnmounted(() => {
-  if (countdownInterval) {
-    window.clearInterval(countdownInterval)
-    countdownInterval = undefined
-  }
-})

@@ -5,7 +5,7 @@
       v-if="gameStatus === 'waiting'"
       class="control-btn start-btn"
     >
-      {{ $t('game.start') }}
+      {{ '🐍 ' + $t('game.start') }}
     </button>
     
     <button 

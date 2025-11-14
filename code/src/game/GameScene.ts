@@ -14,7 +14,10 @@ export class GameScene extends Phaser.Scene {
   private snake?: Snake;
   private currentLetter: string = '';
   private letterText?: Phaser.GameObjects.Text;
-  private scoreText?: Phaser.GameObjects.Text;
+  private letterContainer?: Phaser.GameObjects.Container;
+  private letterGlass?: Phaser.GameObjects.Graphics;
+  private letterGradientImage?: Phaser.GameObjects.Image;
+  private readonly gradientKey: string = 'letter-gradient';
   private countdownEvent?: Phaser.Time.TimerEvent;
   private readonly countdownMs: number = 30000;
   private countdownRemainingMs: number = 0;
@@ -35,8 +38,8 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#1a1a2e');
     
     // 创建蛇
-    const centerX = this.game.config.width as number / 2;
-    const centerY = this.game.config.height as number / 2;
+    const centerX = this.scale.width / 2;
+    const centerY = this.scale.height / 2;
     this.snake = new Snake(this, centerX, centerY);
     
     // 创建UI文本
@@ -63,31 +66,30 @@ export class GameScene extends Phaser.Scene {
   }
 
   private createUI(): void {
-    // 当前字母显示
-    this.letterText = this.add.text(
-      this.game.config.width as number / 2,
-      50,
-      '',
-      {
-        fontSize: '48px',
-        fontFamily: 'Arial, sans-serif',
-        color: '#ffffff',
-        stroke: '#000000',
-        strokeThickness: 4
-      }
-    ).setOrigin(0.5);
-
-    // 分数显示
-    this.scoreText = this.add.text(
-      20,
-      20,
-      '',
-      {
-        fontSize: '24px',
-        fontFamily: 'Arial, sans-serif',
-        color: '#ffffff'
-      }
-    );
+    const cx = this.scale.width / 2;
+    const cy = this.scale.height / 2;
+    this.letterContainer = this.add.container(cx, cy);
+    this.letterGlass = this.add.graphics();
+    const s = Phaser.Math.Clamp(Math.min(this.scale.width, this.scale.height) * 0.25, 120, 220);
+    this.letterGlass.setPosition(-s / 2, -s / 2);
+    this.drawGlass(s, s);
+    this.letterText = this.add.text(0, 0, '', {
+      fontSize: '64px',
+      fontFamily: 'Arial, sans-serif',
+      color: 'rgba(25, 207, 107, 1)',
+      stroke: '#424242ff',
+      strokeThickness: 6
+    }).setOrigin(0.5);
+    this.letterText.setShadow(0, 6, '#222222ff', 12, true, true);
+    this.letterContainer.add([this.letterGlass, this.letterText]);
+    this.tweens.add({
+      targets: this.letterContainer,
+      scale: { from: 1, to: 1.03 },
+      duration: 1000,
+      yoyo: true,
+      repeat: -1
+    });
+    this.scale.on('resize', this.onResize, this);
   }
 
   generateNewLetter(nextLetter?: string): void {
@@ -102,9 +104,10 @@ export class GameScene extends Phaser.Scene {
     if (this.letterText) {
       this.letterText.setText(this.currentLetter);
     }
-    
+
     this.gameState.currentLetter = this.currentLetter;
     this.resetCountdownIfPlaying();
+    this.updateLetterGradient();
   }
 
   checkWord(word: string): boolean {
@@ -146,10 +149,10 @@ export class GameScene extends Phaser.Scene {
     const alpha = 0.3;
     
     const flash = this.add.rectangle(
-      this.game.config.width as number / 2,
-      this.game.config.height as number / 2,
-      this.game.config.width as number,
-      this.game.config.height as number,
+      this.scale.width / 2,
+      this.scale.height / 2,
+      this.scale.width,
+      this.scale.height,
       color,
       alpha
     );
@@ -171,8 +174,8 @@ export class GameScene extends Phaser.Scene {
     
     // 显示游戏结束文本
     const gameOverText = this.add.text(
-      this.game.config.width as number / 2,
-      this.game.config.height as number / 2,
+      this.scale.width / 2,
+      this.scale.height / 2,
       'GAME OVER',
       {
         fontSize: '64px',
@@ -210,8 +213,8 @@ export class GameScene extends Phaser.Scene {
     };
     
     this.snake?.destroy();
-    const centerX = this.game.config.width as number / 2;
-    const centerY = this.game.config.height as number / 2;
+    const centerX = this.scale.width / 2;
+    const centerY = this.scale.height / 2;
     this.snake = new Snake(this, centerX, centerY);
     
     resetCooldown();
@@ -221,8 +224,65 @@ export class GameScene extends Phaser.Scene {
   }
 
   private updateGameState(): void {
-    if (this.scoreText) {
-      this.scoreText.setText(`Score: ${this.gameState.score} | Length: ${this.gameState.snakeLength}`);
+    
+  }
+
+  private onResize(): void {
+    if (this.letterContainer) {
+      this.letterContainer.setPosition(this.scale.width / 2, this.scale.height / 2);
+      if (this.letterGlass) {
+        const s = Phaser.Math.Clamp(Math.min(this.scale.width, this.scale.height) * 0.25, 120, 220);
+        this.letterGlass.setPosition(-s / 2, -s / 2);
+        this.drawGlass(s, s);
+      }
+      this.updateLetterGradient();
+    }
+  }
+
+  private drawGlass(w: number, h: number): void {
+    if (!this.letterGlass) return;
+    const g = this.letterGlass;
+    g.clear();
+    g.fillStyle(0xffffff, 0.18);
+    g.fillRoundedRect(0, 0, w, h, 24);
+    g.lineStyle(6, 0xffffff, 0.35);
+    g.strokeRoundedRect(0, 0, w, h, 24);
+    g.fillStyle(0xffffff, 0.12);
+    g.fillRect(w * 0.06, h * 0.08, w * 0.55, h * 0.18);
+    g.fillStyle(0xffffff, 0.08);
+    g.fillRect(w * 0.42, h * 0.66, w * 0.45, h * 0.12);
+  }
+
+  private updateLetterGradient(): void {
+    if (!this.letterText || !this.letterContainer) return;
+    const w = Math.max(16, Math.ceil(this.letterText.width + 24));
+    const h = Math.max(16, Math.ceil(this.letterText.height + 24));
+    let tex = this.textures.get(this.gradientKey) as Phaser.Textures.CanvasTexture | undefined;
+    if (!tex) {
+      this.textures.createCanvas(this.gradientKey, w, h);
+      tex = this.textures.get(this.gradientKey) as Phaser.Textures.CanvasTexture;
+    } else if ((tex as any).width !== w || (tex as any).height !== h) {
+      this.textures.remove(this.gradientKey);
+      this.textures.createCanvas(this.gradientKey, w, h);
+      tex = this.textures.get(this.gradientKey) as Phaser.Textures.CanvasTexture;
+    }
+    const ctx = (tex as Phaser.Textures.CanvasTexture).getContext();
+    ctx.clearRect(0, 0, w, h);
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#4ecdc4');
+    grad.addColorStop(0.5, '#45b7d1');
+    grad.addColorStop(1, '#ff6b6b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+    (tex as Phaser.Textures.CanvasTexture).refresh();
+
+    if (!this.letterGradientImage) {
+      this.letterGradientImage = this.add.image(0, 0, this.gradientKey).setOrigin(0.5);
+      this.letterContainer.addAt(this.letterGradientImage, 1);
+      const mask = this.letterText.createBitmapMask();
+      this.letterGradientImage.setMask(mask);
+    } else {
+      this.letterGradientImage.setTexture(this.gradientKey);
     }
   }
 

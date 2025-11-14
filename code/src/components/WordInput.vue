@@ -54,13 +54,14 @@ const feedbackClass = ref('')
 const wordInput = ref<HTMLInputElement>()
 
 // 监听游戏状态变化
-watch(() => props.gameStatus, (newStatus) => {
-  if (newStatus === 'playing') {
-    nextTick(() => {
-      wordInput.value?.focus()
-    })
-  }
-})
+  watch(() => props.gameStatus, (newStatus) => {
+    if (newStatus === 'playing') {
+      nextTick(() => {
+        wordInput.value?.focus()
+        wordInput.value?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      })
+    }
+  })
 
 // 监听字母变化
 watch(() => props.currentLetter, () => {
@@ -121,6 +122,7 @@ const submitWord = async () => {
   // 重新聚焦输入框
   nextTick(() => {
     wordInput.value?.focus()
+    wordInput.value?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   })
 }
 
